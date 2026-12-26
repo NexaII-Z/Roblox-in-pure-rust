@@ -28,3 +28,8 @@ fn main() -> eframe::Result<()> {
     }
     result
 }
+
+// luaur-vm links against a CLOCKS_PER_SEC symbol that iOS doesn't export.
+#[cfg(target_os = "ios")]
+#[no_mangle]
+pub static CLOCKS_PER_SEC: u64 = 1_000_000;
