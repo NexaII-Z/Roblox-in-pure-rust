@@ -38,10 +38,14 @@ jobs:
           perl -pi -e 's/libc::CLOCKS_PER_SEC\b/1_000_000/g' get_clock_period.rs
           perl -pi -e 's/libc::clock\(\)/({ unsafe extern "C" { fn clock() -> core::ffi::c_ulong; } clock() })/g' get_clock_timestamp.rs
           ! grep -nE 'libc::(clock\(|CLOCKS_PER_SEC)' get_clock_period.rs get_clock_timestamp.rs
+          cd ../../../luaur-vm/src
+          # main.rs supplies this symbol: stop early if luaur-vm expects something else
+          grep -rn 'CLOCKS_PER_SEC' . || true
+          grep -rqE 'static +(mut +)?CLOCKS_PER_SEC' .
       - name: Build
         run: |
           export SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)"
-          cargo build --release --target aarch64-apple-ios --bin rustudio
+          cargo build --release --target aarch64-apple-ios --bin rustudio --no-default-features
       - name: Package IPA
         run: bash tools/ios/package.sh
       - uses: actions/upload-artifact@v4
