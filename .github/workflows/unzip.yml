@@ -1,0 +1,40 @@
+name: Unzip project
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['*-ios.zip']
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # A token with the Workflows permission: the default one can't push .github/workflows
+          token: ${{ secrets.PAT }}
+
+      - name: Unzip into the repo
+        run: |
+          zip=$(ls revo-ios.zip rove-ios.zip 2>/dev/null | head -n1)
+          [ -n "$zip" ] || { echo "::error::revo-ios.zip / rove-ios.zip not found in the repo root"; exit 1; }
+          tmp=$(mktemp -d)
+          unzip -q "$zip" -d "$tmp"
+          src="$tmp/rove-android-main"
+          [ -d "$src" ] || src="$tmp"
+          # Keep only the iOS workflow, so the old Android/desktop ones don't run
+          find "$src/.github/workflows" -type f ! -name ios.yml -delete
+          cp -a "$src/." .
+          rm "$zip"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # -f: keep files from the zip that .gitignore would skip
+          git add -A -f
+          git commit -m "Unzip iOS project"
+          git push
