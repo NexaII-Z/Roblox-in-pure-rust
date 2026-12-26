@@ -1,0 +1,45 @@
+target/
+shots/
+__pycache__/
+
+# Generated probes and editor lock files
+tools/parity_probe/*/runs/
+*.rbxlx.lock
+tools/fidelity/truss/build.log
+tools/fidelity/truss/tests.log
+
+# Wine prefixes and Studio data folders checks leave behind: their links lead
+# out of the tree (dosdevices/z: is /), and cargo walks every file git doesn't
+# ignore the first time a profile builds ("failed to determine package
+# fingerprint ... Permission denied").
+checks/**/dosdevices/
+checks/**/waxley-data/
+
+# Prebuilt Android libraries fetched by tools/android/fetch-turnip.sh
+crates/rustudio-android/libs/**/*.so
+
+# rove/ vendors crates with inner build/ directories (rove/vendor/mlua-sys
+# style layouts): a bare "build/" pattern would drop them, so nothing here
+# may ignore that name.
+
+# Generated local crates; source and identity are not independently verified
+/vendor-github/
+/.rove-vendor-cache/
+/.cache/rove-bulk/
+/.cache/rove-toolchain/
+/.cache/rove-npm-packages/
+/.cache/rove-verified/
+/local-crate-archives/
+
+# Temporary inspection checkout (not part of this repository)
+/.cache/luaur-inspect/
+
+# Pinned experimental VM probe sources and build output
+/.cache/luaur-current/
+/.cache/luaur-cd667b6c.tar.gz
+/.cache/luaur-probe-target/
+
+/.cache/luaur-engine-probe/
+.aider*
+.cache/
+out/

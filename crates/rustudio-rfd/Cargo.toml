@@ -1,0 +1,9 @@
+[package]
+name = "rustudio-rfd"
+description = "rfd on desktop; a Documents-folder stand-in on iOS"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+rfd = "0.15"
