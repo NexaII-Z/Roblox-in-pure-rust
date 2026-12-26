@@ -1,8 +1,9 @@
-name: Unzip project
+name: Wipe and unzip
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['*-ios.zip']
 
 permissions:
@@ -14,18 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unzip and commit
+      - name: Replace the repo with the zip
         run: |
           zip=$(ls revo-ios.zip rove-ios.zip 2>/dev/null | head -n1)
           [ -n "$zip" ] || { echo "::error::zip not found in the repo root"; exit 1; }
           tmp=$(mktemp -d)
-          unzip -q "$zip" -d "$tmp"
-          # GitHub doesn't let this workflow add other workflows, so skip .github
-          rm -rf "$tmp/rove-android-main/.github"
-          cp -a "$tmp/rove-android-main/." .
-          rm "$zip"
+          unzip -q "$zip" -d "$tmp/new"
+          src="$tmp/new/rove-android-main"
+          [ -f "$src/Cargo.toml" ] || { echo "::error::unexpected zip contents"; exit 1; }
+          # .github stays: GitHub won't let this workflow change workflows
+          rm -rf "$src/.github"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -a "$src/." .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -f
-          git commit -m "Unzip iOS project"
+          git commit -m "Replace with new iOS project"
           git push
