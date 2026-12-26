@@ -29,6 +29,14 @@ jobs:
             target
           key: ios-${{ runner.arch }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml') }}
           restore-keys: ios-${{ runner.arch }}-
+      - name: Fix luaur clock calls for iOS
+        run: |
+          cargo fetch --target aarch64-apple-ios
+          cd "$HOME"/.cargo/git/checkouts/luaur-*/b426352/crates/luaur-common/src/functions
+          # Darwin: CLOCKS_PER_SEC is 1000000, clock_t is unsigned long
+          perl -pi -e 's/libc::CLOCKS_PER_SEC\b/1_000_000/g' get_clock_period.rs
+          perl -pi -e 's/libc::clock\(\)/{ unsafe extern "C" { fn clock() -> core::ffi::c_ulong; } clock() }/g' get_clock_timestamp.rs
+          ! grep -nE 'libc::(clock\(|CLOCKS_PER_SEC)' get_clock_period.rs get_clock_timestamp.rs
       - name: Build
         run: |
           export SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)"
